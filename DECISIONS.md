@@ -2,14 +2,35 @@
 
 Choices made where SPEC.md was silent or unclear.
 
-## Open: to confirm before Phase 3
+## Confirmed by the project owner
 
-1. **What happens to the clock after a query?** The spec says a query "stops the clock" and the answer
-   "restarts it". Proposed default: the clock **resumes with the time that was left**. The other reading
-   is a fresh full window. The IRDAI treatment of queries is not covered by the sources in the spec.
-2. **Enhancement replies.** There is no `ENHANCEMENT_APPROVED` event. Proposed: the insurer's reply to an
-   enhancement is recorded as `PRE_AUTH_APPROVED` (new total) or `PRE_AUTH_REJECTED` (the earlier
-   approval stands), and the enhancement uses the pre-auth minutes.
+1. **After a query the clock resumes with the time that was left**, not a fresh window. The IRDAI
+   treatment of queries is not covered by the sources in the spec, so `queryStopsClock` can turn the
+   pause off.
+2. **Enhancement replies** are recorded as `PRE_AUTH_APPROVED` (new total) or `PRE_AUTH_REJECTED` (the
+   earlier approval stands), and an enhancement uses the pre-auth minutes.
+
+## Made in Phase 3
+
+- **Two columns added to `ClaimEvent`.** `deadline_minutes` keeps the payer's minutes as they were when a
+  request was sent, so editing a payer later does not change which past requests were late. Older rows
+  (the earlier seed) have none and use the payer's current minutes. `corrects_id` names the entry that a
+  correction replaces.
+- **Corrections** apply to the latest entry only, need a note, and keep the old entry visible.
+- **Entry order:** a new entry may not be timed before the previous one, or in the future (5 minutes of
+  clock difference is allowed). Times are kept to the minute.
+- **Time zone** is India (`Asia/Kolkata`) for everything typed and shown.
+- **Status moves** are in `src/lib/claim-state.ts`. An insurer may reject while a query is open, but
+  cannot approve until the answer is recorded.
+- **What Phase 3 records:** pre-authorisation, queries, enhancement and closing. Final bill, final
+  authorisation and payments come with their screens in Phase 4.
+- **Admin cannot see claims**, following SPEC section 7. A small hospital can give one person two logins.
+- **Patients** are reused when both name and phone match, otherwise a new record is made.
+- **Consent** is a required tick on the new claim form, recorded in the audit log.
+- **Audit log** records opening a claim and opening a document. The claim list is not logged.
+- **Documents** are PDF, JPG or PNG up to 5 MB, checked by content, one file per checklist item.
+  Replacing a file deletes the old one. `UPLOAD_DIR` holds them; on Vercel the disk is read-only, so demo
+  mode (Phase 6) must turn uploads off.
 
 ## Made in Phase 1
 

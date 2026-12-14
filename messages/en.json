@@ -8,7 +8,7 @@
     "sub": "Free cashless claim tracker for hospital insurance desks.",
     "noticeTitle": "ClaimTrack does not connect to any insurer or TPA",
     "notice": "It is a tracker that your staff fill in. Nothing is sent to any insurer.",
-    "status": "Claim screens are not built yet. Staff can log in to set up payers, deadlines, checklists and users.",
+    "status": "Claims and pre-authorisation requests can be logged. The deadline board and payments are not built yet.",
     "login": "Log in"
   },
   "common": {
@@ -27,7 +27,8 @@
     "reasonCodes": "Reason codes",
     "settings": "Deadlines and checklist",
     "users": "Users",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "claims": "Claims"
   },
   "roles": {
     "ADMIN": "Admin",
@@ -37,7 +38,7 @@
   },
   "appHome": {
     "welcome": "Welcome, {name}",
-    "status": "Claims and the deadline board arrive in the next phases."
+    "status": "The deadline board arrives in the next phase."
   },
   "fields": {
     "phone": "Phone number",
@@ -56,7 +57,27 @@
     "defaultFinalauthMinutes": "Default final authorisation deadline (minutes)",
     "amberAtPercent": "Turn amber after this percentage of the time",
     "queryStopsClock": "A query from the insurer stops the clock",
-    "checklistTemplate": "Documents, one per line"
+    "checklistTemplate": "Documents, one per line",
+    "patientName": "Patient name",
+    "patientPhone": "Patient phone",
+    "age": "Age",
+    "sex": "Sex",
+    "payerId": "Insurer or TPA",
+    "policyNo": "Policy number",
+    "tpaRef": "TPA reference number",
+    "doctor": "Treating doctor",
+    "procedure": "Planned procedure",
+    "estimatedPaise": "Estimated cost (₹)",
+    "approvedPaise": "Approved amount (₹)",
+    "admittedAt": "Admission date and time",
+    "status": "Status",
+    "consent": "The patient has been told that these details are recorded for this claim.",
+    "event": "What happened",
+    "at": "When",
+    "amountPaise": "Amount (₹)",
+    "reasonCode": "Reason",
+    "note": "Note",
+    "file": "File"
   },
   "payers": {
     "add": "Add an insurer, TPA or scheme",
@@ -99,6 +120,88 @@
     "NOT_FOUND": "Record not found",
     "DUPLICATE": "This already exists",
     "LAST_ADMIN": "At least one active admin is needed",
-    "INTERNAL": "Something went wrong. Try again."
+    "INTERNAL": "Something went wrong. Try again.",
+    "INVALID_MOVE": "This entry is not possible at this stage. Reload the page.",
+    "EVENT_IN_FUTURE": "The time is in the future",
+    "EVENT_TOO_EARLY": "The time is before the previous entry",
+    "NOT_LATEST": "Only the latest entry can be corrected. Reload the page.",
+    "BAD_FILE": "Upload a PDF, JPG or PNG of up to 5 MB"
+  },
+  "claim": {
+    "new": "New claim",
+    "create": "Create claim",
+    "search": "Claim no, patient or TPA reference",
+    "find": "Find",
+    "allStatuses": "All statuses",
+    "none": "No claims found.",
+    "limited": "Showing the newest {count}. Search to find older claims.",
+    "patient": "Patient",
+    "admission": "Claim",
+    "choose": "Choose",
+    "notGiven": "Not given",
+    "deadlines": "Deadlines",
+    "sentAt": "sent {time}, {minutes} min allowed",
+    "documents": "Documents",
+    "received": "Received",
+    "missing": "Missing",
+    "viewFile": "View file",
+    "update": "Update",
+    "markReceived": "Mark received",
+    "markMissing": "Mark missing",
+    "upload": "Upload file",
+    "history": "History",
+    "noHistory": "Nothing recorded yet. Start with the pre-authorisation request.",
+    "enteredLater": "entered later, {time}",
+    "correction": "correction",
+    "addEntry": "Add an entry",
+    "record": "Record",
+    "atHint": "India time. Leave empty for now.",
+    "enhancementHint": "The new total being asked for",
+    "noteHint": "Do not write patient details here. History is never deleted.",
+    "correct": "Correct the last entry",
+    "correctHint": "The old entry stays in the history, crossed out. Say what was wrong in the note."
+  },
+  "clock": {
+    "left": "{remaining} min left, due {deadline}",
+    "overdue": "{remaining} min overdue, was due {deadline}",
+    "paused": "Clock stopped by a query, {remaining} min left",
+    "answeredInTime": "Answered in {used} min, in time",
+    "answeredLate": "Answered in {used} min, late"
+  },
+  "stages": {
+    "PRE_AUTH": "Pre-authorisation",
+    "ENHANCEMENT": "Enhancement",
+    "FINAL_AUTH": "Final authorisation"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "PRE_AUTH_PENDING": "Pre-authorisation pending",
+    "QUERY_PENDING": "Query to answer",
+    "PRE_AUTH_APPROVED": "Pre-authorised",
+    "PRE_AUTH_REJECTED": "Pre-authorisation rejected",
+    "ENHANCEMENT_PENDING": "Enhancement pending",
+    "FINAL_AUTH_PENDING": "Final authorisation pending",
+    "FINAL_AUTH_APPROVED": "Finally authorised",
+    "FINAL_AUTH_REJECTED": "Final authorisation rejected",
+    "PAYMENT_RECEIVED": "Payment received",
+    "CLOSED": "Closed"
+  },
+  "events": {
+    "PRE_AUTH_SENT": "Pre-authorisation sent",
+    "QUERY_RAISED": "Query raised by insurer",
+    "QUERY_ANSWERED": "Query answered",
+    "PRE_AUTH_APPROVED": "Pre-authorisation approved",
+    "PRE_AUTH_REJECTED": "Pre-authorisation rejected",
+    "ENHANCEMENT_REQUESTED": "Enhancement requested",
+    "FINAL_BILL_SENT": "Final bill sent",
+    "FINAL_AUTH_APPROVED": "Final authorisation approved",
+    "FINAL_AUTH_REJECTED": "Final authorisation rejected",
+    "PAYMENT_RECEIVED": "Payment received",
+    "CLOSED": "Claim closed"
+  },
+  "sex": {
+    "F": "Female",
+    "M": "Male",
+    "O": "Other"
   }
 }

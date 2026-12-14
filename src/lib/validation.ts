@@ -79,3 +79,60 @@ export const userUpdateSchema = z.strictObject({
   active: z.boolean(),
 });
 export const passwordResetSchema = z.strictObject({ password });
+
+const paise = z
+  .union([z.number().int().nonnegative(), z.string().regex(/^\d{1,13}$/)])
+  .transform((value) => BigInt(value));
+const instant = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+
+export const claimCreateSchema = z.strictObject({
+  patientName: name,
+  patientPhone: z.union([z.literal("").transform(() => null), phone]).nullish(),
+  age: z.number().int().min(0).max(130).nullish(),
+  sex: z.enum(["F", "M", "O"]).nullish(),
+  payerId: z.string().min(1),
+  policyNo: z.string().trim().min(1).max(60),
+  tpaRef: optionalText(60),
+  doctor: optionalText(120),
+  procedure: optionalText(200),
+  estimatedPaise: paise,
+  admittedAt: instant.nullish(),
+  // DPDP Act: the patient is told at registration that these details are recorded.
+  consent: z.literal(true),
+});
+
+/** Final bills and payments get their own screens in Phase 4. */
+export const recordableKinds = [
+  "PRE_AUTH_SENT",
+  "QUERY_RAISED",
+  "QUERY_ANSWERED",
+  "PRE_AUTH_APPROVED",
+  "PRE_AUTH_REJECTED",
+  "ENHANCEMENT_REQUESTED",
+  "CLOSED",
+] as const;
+
+export const needsAmount = (kind: string) => kind === "PRE_AUTH_APPROVED" || kind === "ENHANCEMENT_REQUESTED";
+export const reasonKindFor = (kind: string) =>
+  kind === "QUERY_RAISED" ? ("QUERY" as const) : kind.endsWith("_REJECTED") ? ("REJECTION" as const) : null;
+
+export const eventCreateSchema = z
+  .strictObject({
+    kind: z.enum(recordableKinds),
+    /** When it happened. Left out, it is now. */
+    at: instant.nullish(),
+    amountPaise: paise.nullish(),
+    reasonCode: z.string().max(40).nullish(),
+    note: optionalText(500),
+    correctsId: z.string().min(1).nullish(),
+  })
+  .superRefine((event, context) => {
+    const require = (missing: boolean, path: string) => {
+      if (missing) context.addIssue({ code: "custom", path: [path], message: "Required for this entry" });
+    };
+    require(needsAmount(event.kind) && !event.amountPaise, "amountPaise");
+    require(reasonKindFor(event.kind) !== null && !event.reasonCode, "reasonCode");
+    require(Boolean(event.correctsId) && !event.note, "note");
+  });
+
+export const checklistUpdateSchema = z.strictObject({ received: z.boolean() });

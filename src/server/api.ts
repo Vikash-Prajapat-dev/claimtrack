@@ -35,6 +35,12 @@ export function apiRoute(
   };
 }
 
+/** Response.json cannot write BigInt, so money goes out as a string of paise. */
+export function json(data: unknown, status = 200): Response {
+  const body = JSON.stringify(data, (_key, value) => (typeof value === "bigint" ? value.toString() : value));
+  return new Response(body, { status, headers: { "Content-Type": "application/json" } });
+}
+
 export async function readJson(request: Request): Promise<unknown> {
   try {
     return await request.json();

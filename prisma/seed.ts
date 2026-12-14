@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { PrismaClient, type ReasonKind, type Role } from "@prisma/client";
+import { PrismaClient, type ClaimEventKind, type ReasonKind, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { buildDemoClaims, demoPayers } from "../src/lib/demo-data";
@@ -39,6 +39,12 @@ const reasonCodes: Record<ReasonKind, Record<string, string>> = {
     ROOM_RENT_CAP: "Room rent above policy limit",
   },
 };
+
+function requestMinutes(payer: (typeof demoPayers)[number], kind: ClaimEventKind) {
+  if (kind === "PRE_AUTH_SENT" || kind === "ENHANCEMENT_REQUESTED") return payer.preauthMinutes;
+  if (kind === "FINAL_BILL_SENT") return payer.finalauthMinutes;
+  return null;
+}
 
 async function main() {
   // Claim events cannot be deleted, so the seed never overwrites. It only fills an empty database.
@@ -83,7 +89,11 @@ async function main() {
             createdBy: { connect: { id: userIds.DESK } },
             patient: { create: patient },
             events: {
-              create: events.map(({ by, ...event }) => ({ ...event, recordedBy: { connect: { id: userIds[by] } } })),
+              create: events.map(({ by, ...event }) => ({
+                ...event,
+                deadlineMinutes: requestMinutes(demoPayers[payerIndex]!, event.kind),
+                recordedBy: { connect: { id: userIds[by] } },
+              })),
             },
             checklist: {
               create: settings.checklistTemplate.map((name, i) => ({ name, received: i < received })),

@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { InvalidMoveError } from "@/lib/claim-state";
 
 export type ErrorCode =
   | "INVALID_INPUT"
@@ -8,6 +9,11 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "DUPLICATE"
   | "LAST_ADMIN"
+  | "INVALID_MOVE"
+  | "EVENT_IN_FUTURE"
+  | "EVENT_TOO_EARLY"
+  | "NOT_LATEST"
+  | "BAD_FILE"
   | "INTERNAL";
 
 const statusByCode: Record<ErrorCode, number> = {
@@ -17,6 +23,11 @@ const statusByCode: Record<ErrorCode, number> = {
   NOT_FOUND: 404,
   DUPLICATE: 409,
   LAST_ADMIN: 409,
+  INVALID_MOVE: 409,
+  EVENT_IN_FUTURE: 400,
+  EVENT_TOO_EARLY: 409,
+  NOT_LATEST: 409,
+  BAD_FILE: 400,
   INTERNAL: 500,
 };
 
@@ -38,6 +49,7 @@ export class AppError extends Error {
 /** Turns anything thrown into an AppError. Unknown errors are logged and hidden from the caller. */
 export function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
+  if (error instanceof InvalidMoveError) return new AppError("INVALID_MOVE", error.message);
   if (error instanceof z.ZodError) {
     const issue = error.issues[0];
     const field = issue?.path.join(".") || undefined;

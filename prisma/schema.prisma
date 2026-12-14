@@ -138,6 +138,13 @@ model ClaimEvent {
   amountPaise  BigInt?        @map("amount_paise")
   reasonCode   String?        @map("reason_code")
   note         String?
+  /// The payer minutes in force when a request was sent.
+  deadlineMinutes Int?    @map("deadline_minutes")
+  /// The earlier event this one replaces.
+  correctsId      String? @unique @map("corrects_id")
+
+  corrects    ClaimEvent? @relation("Correction", fields: [correctsId], references: [id], onDelete: Restrict)
+  correctedBy ClaimEvent? @relation("Correction")
 
   claim      Claim @relation(fields: [claimId], references: [id])
   recordedBy User  @relation(fields: [recordedById], references: [id])
