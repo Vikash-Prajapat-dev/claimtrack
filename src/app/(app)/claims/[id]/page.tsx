@@ -109,7 +109,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
           <CardContent className="flex flex-col gap-3">
             <h2 className="font-semibold">{t("payments.summary")}</h2>
             <dl className="grid grid-cols-2 gap-2 text-sm">
-              {(["billedPaise", "approvedPaise", "receivedPaise", "deductionsPaise", "outstandingPaise", "shortfallPaise"] as const).map(
+              {(["billedPaise", "approvedPaise", "receivedPaise", "deductionsPaise", "tdsPaise", "outstandingPaise", "shortfallPaise"] as const).map(
                 (key) => (
                   <div key={key} data-testid={key}>
                     <dt className="text-muted-foreground">{t(`payments.${key}`)}</dt>
@@ -195,6 +195,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
                   <p key={payment.id}>
                     {payment.deductionsPaise > 0n &&
                       `${t("payments.deductionsPaise")}: ${formatPaise(payment.deductionsPaise)} (${reasonLabel(payment.deductionReason ?? "")})`}
+                    {payment.tdsPaise > 0n && ` · ${t("payments.tdsPaise")}: ${formatPaise(payment.tdsPaise)}`}
                     {payment.reference && ` · ${payment.reference}`}
                   </p>
                 ))}

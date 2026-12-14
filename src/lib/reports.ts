@@ -20,7 +20,7 @@ export interface ReportClaim {
     reasonCode?: string | null;
     deadlineMinutes?: number | null;
   }[];
-  payments: { eventId: string | null; amountPaise: bigint; deductionsPaise: bigint }[];
+  payments: { eventId: string | null; amountPaise: bigint; deductionsPaise: bigint; tdsPaise: bigint }[];
 }
 
 export interface Period {

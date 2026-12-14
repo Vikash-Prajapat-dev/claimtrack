@@ -9,6 +9,9 @@ export function PaymentFields({ reasons, noteRequired }: { reasons: { code: stri
         <Field label={t("fields.amountReceived")}>
           <Input name="amountPaise" inputMode="decimal" required />
         </Field>
+        <Field label={t("fields.tdsPaise")} hint={t("payments.tdsHint")}>
+          <Input name="tdsPaise" inputMode="decimal" />
+        </Field>
         <Field label={t("fields.deductionsPaise")}>
           <Input name="deductionsPaise" inputMode="decimal" />
         </Field>

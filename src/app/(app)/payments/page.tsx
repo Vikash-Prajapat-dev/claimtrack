@@ -50,6 +50,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 {t("payments.row", {
                   approved: formatPaise(row.approvedPaise),
                   received: formatPaise(row.receivedPaise),
+                  tds: formatPaise(row.tdsPaise),
                   outstanding: formatPaise(row.outstandingPaise),
                   shortfall: formatPaise(row.shortfallPaise),
                 })}

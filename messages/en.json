@@ -88,7 +88,8 @@
     "deductionReason": "Deduction reason",
     "reference": "Payment reference (UTR)",
     "dischargedAt": "Discharge date and time",
-    "confirm": "Confirmation"
+    "confirm": "Confirmation",
+    "tdsPaise": "TDS withheld (₹)"
   },
   "payers": {
     "add": "Add an insurer, TPA or scheme",
@@ -248,8 +249,10 @@
       "all": "All"
     },
     "totals": "{count} claims · due from insurers {outstanding} · to collect from patients {shortfall}",
-    "row": "Approved {approved} · received {received} · due {outstanding} · from patient {shortfall}",
-    "limited": "Showing the oldest {count}. Totals cover all."
+    "row": "Approved {approved} · received {received} · TDS {tds} · due {outstanding} · from patient {shortfall}",
+    "limited": "Showing the oldest {count}. Totals cover all.",
+    "tdsHint": "Tax the insurer kept back. Not charged to the patient.",
+    "tdsPaise": "TDS"
   },
   "reports": {
     "from": "From",

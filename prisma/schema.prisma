@@ -172,6 +172,8 @@ model Payment {
   amountPaise     BigInt   @map("amount_paise")
   deductionsPaise BigInt   @default(0) @map("deductions_paise")
   deductionReason String?  @map("deduction_reason")
+  /// Tax the insurer withheld. The hospital claims it back as tax credit, so the patient does not owe it.
+  tdsPaise        BigInt   @default(0) @map("tds_paise")
   reference       String?
   /// The history entry for this payment. If that entry is corrected, this payment no longer counts.
   eventId         String?  @unique @map("event_id")

@@ -15,18 +15,24 @@ describe("settlement", () => {
       approvedPaise: 90_000n,
       receivedPaise: 0n,
       deductionsPaise: 0n,
+      tdsPaise: 0n,
       outstandingPaise: 90_000n,
       shortfallPaise: 10_000n,
     });
   });
 
   it("adds deductions to what the patient owes", () => {
-    const result = settle(bill, [{ amountPaise: 85_000n, deductionsPaise: 5_000n }]);
+    const result = settle(bill, [{ amountPaise: 85_000n, deductionsPaise: 5_000n, tdsPaise: 0n }]);
     expect(result).toMatchObject({ outstandingPaise: 0n, shortfallPaise: 15_000n });
   });
 
+  it("counts TDS as settled by the insurer and never charges it to the patient", () => {
+    const result = settle(bill, [{ amountPaise: 81_000n, deductionsPaise: 0n, tdsPaise: 9_000n }]);
+    expect(result).toMatchObject({ tdsPaise: 9_000n, outstandingPaise: 0n, shortfallPaise: 10_000n });
+  });
+
   it("adds up part payments", () => {
-    const part = { amountPaise: 30_000n, deductionsPaise: 1_000n };
+    const part = { amountPaise: 30_000n, deductionsPaise: 1_000n, tdsPaise: 0n };
     expect(settle(bill, [part, part])).toMatchObject({ receivedPaise: 60_000n, outstandingPaise: 28_000n });
   });
 

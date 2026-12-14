@@ -88,9 +88,10 @@ test("from the countdown to the shortfall", async ({ page, browser }) => {
   await payment.getByLabel("Deduction reason").selectOption("CO_PAY");
   await payment.getByRole("button", { name: "Record payment" }).click();
   await expect(payment.getByRole("alert")).toContainText("more than the approved amount");
-  await payment.getByLabel("Deductions (₹)").fill("5000");
+  await payment.getByLabel("Deductions (₹)").fill("3000");
+  await payment.getByLabel("TDS withheld (₹)").fill("2000");
   await payment.getByRole("button", { name: "Record payment" }).click();
-  await expect(billing.getByTestId("shortfallPaise")).toContainText("₹15,000.00");
+  await expect(billing.getByTestId("shortfallPaise")).toContainText("₹13,000.00");
   await expect(billing.getByTestId("outstandingPaise")).toContainText("₹0.00");
 
   // Correcting the payment replaces it in the totals.
@@ -102,6 +103,7 @@ test("from the countdown to the shortfall", async ({ page, browser }) => {
   await expect(billing.getByTestId("receivedPaise")).toContainText("₹80,000.00");
   await expect(billing.getByTestId("outstandingPaise")).toContainText("₹10,000.00");
   await expect(billing.getByTestId("shortfallPaise")).toContainText("₹10,000.00");
+  await expect(billing.getByTestId("tdsPaise")).toContainText("₹0.00");
 
   await billing.goto("/payments");
   await expect(billing.getByRole("link", { name: new RegExp(amber) })).toContainText("due ₹10,000.00");

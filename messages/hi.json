@@ -88,7 +88,8 @@
     "deductionReason": "कटौती का कारण",
     "reference": "भुगतान रेफ़रेंस (UTR)",
     "dischargedAt": "डिस्चार्ज की तारीख और समय",
-    "confirm": "पुष्टि"
+    "confirm": "पुष्टि",
+    "tdsPaise": "काटा गया TDS (₹)"
   },
   "payers": {
     "add": "बीमा कंपनी, TPA या योजना जोड़ें",
@@ -248,8 +249,10 @@
       "all": "सभी"
     },
     "totals": "{count} क्लेम · बीमा कंपनियों से बाकी {outstanding} · मरीज़ों से लेना {shortfall}",
-    "row": "मंज़ूर {approved} · मिला {received} · बाकी {outstanding} · मरीज़ से {shortfall}",
-    "limited": "सबसे पुराने {count} दिख रहे हैं। कुल योग सभी का है।"
+    "row": "मंज़ूर {approved} · मिला {received} · TDS {tds} · बाकी {outstanding} · मरीज़ से {shortfall}",
+    "limited": "सबसे पुराने {count} दिख रहे हैं। कुल योग सभी का है।",
+    "tdsHint": "बीमा कंपनी ने जो टैक्स रोका। यह मरीज़ से नहीं लिया जाता।",
+    "tdsPaise": "TDS"
   },
   "reports": {
     "from": "से",

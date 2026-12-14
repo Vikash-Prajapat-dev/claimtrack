@@ -11,7 +11,7 @@ import { standingPayments } from "@/server/claims";
 const header = [
   "claim_no", "status", "payer", "tpa_reference", "created", "admitted", "discharged",
   "pre_auth_sent", "final_bill_sent", "estimated_rs", "approved_rs", "billed_rs",
-  "received_rs", "deducted_rs", "due_from_insurer_rs", "collect_from_patient_rs",
+  "received_rs", "deducted_rs", "tds_rs", "due_from_insurer_rs", "collect_from_patient_rs",
 ];
 
 /** No patient name, phone, policy number or procedure: a spreadsheet leaves the app's protection. */
@@ -33,7 +33,7 @@ export async function claimsCsv(userId: string, { from, to }: Period): Promise<s
       claim.claimNo, claim.status, claim.payer.name, claim.tpaRef, time(claim.createdAt), time(claim.admittedAt),
       time(claim.dischargedAt), time(last("PRE_AUTH_SENT")), time(last("FINAL_BILL_SENT")),
       money(claim.estimatedPaise), money(claim.approvedPaise), money(amounts?.billedPaise),
-      money(amounts?.receivedPaise), money(amounts?.deductionsPaise), money(due), money(amounts?.shortfallPaise),
+      money(amounts?.receivedPaise), money(amounts?.deductionsPaise), money(amounts?.tdsPaise), money(due), money(amounts?.shortfallPaise),
     ];
   });
   await audit({ actorUserId: userId, action: "EXPORT", entity: "Claim", entityId: "csv", meta: { rows: rows.length } });

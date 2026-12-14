@@ -74,9 +74,10 @@ Choices made where SPEC.md was silent or unclear.
 ## Made in Phase 4
 
 - **Shortfall to collect from the patient** is the part of the final bill the insurer did not approve,
-  plus every deduction on its payments. What the patient has already paid is not tracked. **TDS is not
-  handled:** entered as a deduction it would wrongly count against the patient.
-- **Still due from the insurer** is approved minus received minus deducted. A payment above that is
+  plus every deduction on its payments. What the patient has already paid is not tracked.
+- **TDS** (confirmed by the project owner) has its own field. It counts as settled by the insurer and is
+  never charged to the patient.
+- **Still due from the insurer** is approved minus received, deducted and TDS. A payment above that is
   refused. Closing a claim writes off whatever was still due.
 - **`Payment.event_id`** (added column) ties a payment to its history entry, so correcting the latest
   payment removes the old one from the totals without deleting it.

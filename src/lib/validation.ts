@@ -148,6 +148,7 @@ export const paymentCreateSchema = z
     amountPaise: paise,
     deductionsPaise: paise.default(0n),
     deductionReason: z.string().max(40).nullish(),
+    tdsPaise: paise.default(0n),
     reference: optionalText(80),
     note: optionalText(500),
     correctsId: z.string().min(1).nullish(),
@@ -156,7 +157,7 @@ export const paymentCreateSchema = z
     const require = (missing: boolean, path: string) => {
       if (missing) context.addIssue({ code: "custom", path: [path], message: "Required for this entry" });
     };
-    require(payment.amountPaise + payment.deductionsPaise === 0n, "amountPaise");
+    require(payment.amountPaise + payment.deductionsPaise + payment.tdsPaise === 0n, "amountPaise");
     require(payment.deductionsPaise > 0n && !payment.deductionReason, "deductionReason");
     require(Boolean(payment.correctsId) && !payment.note, "note");
   });

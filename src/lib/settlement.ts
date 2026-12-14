@@ -9,6 +9,7 @@ interface AmountEvent {
 interface PaymentAmounts {
   amountPaise: bigint;
   deductionsPaise: bigint;
+  tdsPaise: bigint;
 }
 
 const positive = (value: bigint) => (value > 0n ? value : 0n);
@@ -22,12 +23,14 @@ export function settle(events: readonly AmountEvent[], payments: readonly Paymen
 
   const receivedPaise = payments.reduce((sum, payment) => sum + payment.amountPaise, 0n);
   const deductionsPaise = payments.reduce((sum, payment) => sum + payment.deductionsPaise, 0n);
+  const tdsPaise = payments.reduce((sum, payment) => sum + payment.tdsPaise, 0n);
   return {
     billedPaise,
     approvedPaise,
     receivedPaise,
     deductionsPaise,
-    outstandingPaise: positive(approvedPaise - receivedPaise - deductionsPaise),
+    tdsPaise,
+    outstandingPaise: positive(approvedPaise - receivedPaise - deductionsPaise - tdsPaise),
     // The part of the bill the insurer did not approve, plus what it took off when paying.
     shortfallPaise: positive(billedPaise - approvedPaise) + deductionsPaise,
   };

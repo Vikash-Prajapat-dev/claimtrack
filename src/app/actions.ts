@@ -177,6 +177,7 @@ export async function addClaimPayment(claimId: string, correctsId: string | null
       amountPaise: paiseField(form, "amountPaise") ?? "0",
       deductionsPaise: paiseField(form, "deductionsPaise") ?? "0",
       deductionReason: text(form, "deductionReason") || null,
+      tdsPaise: paiseField(form, "tdsPaise") ?? "0",
       reference: text(form, "reference"),
       note: text(form, "note"),
       correctsId,

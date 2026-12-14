@@ -212,7 +212,7 @@ export async function addEvent(userId: string, claimId: string, input: unknown) 
 }
 
 export async function addPayment(userId: string, claimId: string, input: unknown) {
-  const { at, amountPaise, deductionsPaise, deductionReason, reference, note, correctsId } =
+  const { at, amountPaise, deductionsPaise, deductionReason, tdsPaise, reference, note, correctsId } =
     paymentCreateSchema.parse(input);
   return prisma.$transaction(async (tx) => {
     const claim = await lockClaim(tx, claimId);
@@ -225,9 +225,9 @@ export async function addPayment(userId: string, claimId: string, input: unknown
     const { event, status, previous } = await appendEntry(tx, userId, claim, entry);
     const kept = new Set(previous.map((e) => e.id));
     const earlier = claim.payments.filter((payment) => !payment.eventId || kept.has(payment.eventId));
-    const settled = settle(previous, [...earlier, { amountPaise, deductionsPaise }]);
+    const settled = settle(previous, [...earlier, { amountPaise, deductionsPaise, tdsPaise }]);
     // Refusing here rolls back the entry written above.
-    if (!settled || settled.receivedPaise + settled.deductionsPaise > settled.approvedPaise) {
+    if (!settled || settled.receivedPaise + settled.deductionsPaise + settled.tdsPaise > settled.approvedPaise) {
       throw new AppError("OVERPAYMENT", "This is more than the approved amount still unpaid", "amountPaise");
     }
 
@@ -239,6 +239,7 @@ export async function addPayment(userId: string, claimId: string, input: unknown
         amountPaise,
         deductionsPaise,
         deductionReason: reason,
+        tdsPaise,
         reference,
       },
     });

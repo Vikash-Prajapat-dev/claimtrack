@@ -97,6 +97,12 @@ describe("payments", () => {
     expect(db.claim.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PAYMENT_RECEIVED" }) }));
   });
 
+  it("takes TDS without a reason and counts it against the approved amount", async () => {
+    await refused({ amountPaise: "85000", tdsPaise: "5001" }, 409, "OVERPAYMENT");
+    expect((await pay({ amountPaise: "85000", tdsPaise: "5000" })).status).toBe(201);
+    expect(db.payment.create.mock.calls[0]![0].data).toMatchObject({ tdsPaise: 5_000n, deductionReason: null });
+  });
+
   it("needs a reason for a deduction", () => refused({ amountPaise: "1", deductionsPaise: "5" }, 400, "INVALID_INPUT"));
 
   it("needs some money", () => refused({ amountPaise: "0" }, 400, "INVALID_INPUT"));
@@ -106,7 +112,7 @@ describe("payments", () => {
   it("counts earlier payments against the approved amount", async () => {
     withClaim(
       [...approved, event("e5", "PAYMENT_RECEIVED", 100, 80_000n)],
-      [{ eventId: "e5", amountPaise: 80_000n, deductionsPaise: 0n }],
+      [{ eventId: "e5", amountPaise: 80_000n, deductionsPaise: 0n, tdsPaise: 0n }],
     );
     await refused({ amountPaise: "10001" }, 409, "OVERPAYMENT");
   });
@@ -114,7 +120,7 @@ describe("payments", () => {
   it("leaves out the payment being corrected", async () => {
     withClaim(
       [...approved, event("e5", "PAYMENT_RECEIVED", 100, 80_000n)],
-      [{ eventId: "e5", amountPaise: 80_000n, deductionsPaise: 0n }],
+      [{ eventId: "e5", amountPaise: 80_000n, deductionsPaise: 0n, tdsPaise: 0n }],
     );
     const response = await pay({ amountPaise: "90000", correctsId: "e5", note: "Typed wrongly" });
     expect(response.status).toBe(201);
