@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { logIn } from "@/app/actions";
+import { demoLogIn, logIn } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { LanguageToggle } from "@/components/language-toggle";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+import { isDemoMode } from "@/lib/demo";
+import { allRoles } from "@/lib/roles";
 import { getCurrentUser } from "@/server/session";
 
 export default async function LoginPage() {
@@ -15,6 +17,18 @@ export default async function LoginPage() {
       <div className="flex justify-end">
         <LanguageToggle />
       </div>
+      {isDemoMode() && (
+        <Card>
+          <CardContent className="flex flex-col gap-2">
+            <h2 className="font-semibold">{t("demo.pick")}</h2>
+            {allRoles.map((role) => (
+              <ActionForm key={role} action={demoLogIn.bind(null, role)} submitLabel={t("demo.enter", { role: t(`roles.${role}`) })}>
+                {null}
+              </ActionForm>
+            ))}
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <p className="text-sm font-semibold text-primary">ClaimTrack</p>

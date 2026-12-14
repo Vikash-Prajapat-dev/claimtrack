@@ -12,6 +12,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Put the title and description in <head> for every visitor, not streamed into the body later.
+  htmlLimitedBots: /.*/,
   // Scanned documents are sent through server actions. The file limit itself is 5 MB.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {

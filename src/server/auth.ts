@@ -1,5 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { isDemoMode } from "@/lib/demo";
 import { prisma } from "@/lib/prisma";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validation";
@@ -37,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
         const { phone, password } = parsed.data;
-        if (limiter.isBlocked(phone)) throw new RateLimited();
+        if (!isDemoMode() && limiter.isBlocked(phone)) throw new RateLimited();
         // Counted before the slow password check, so parallel guesses cannot slip past the limit.
         limiter.record(phone);
 

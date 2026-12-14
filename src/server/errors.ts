@@ -16,6 +16,7 @@ export type ErrorCode =
   | "BAD_FILE"
   | "OVERPAYMENT"
   | "OPEN_CLAIMS"
+  | "DEMO_READ_ONLY"
   | "INTERNAL";
 
 const statusByCode: Record<ErrorCode, number> = {
@@ -32,6 +33,7 @@ const statusByCode: Record<ErrorCode, number> = {
   BAD_FILE: 400,
   OVERPAYMENT: 409,
   OPEN_CLAIMS: 409,
+  DEMO_READ_ONLY: 403,
   INTERNAL: 500,
 };
 

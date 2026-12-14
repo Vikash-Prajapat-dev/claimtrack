@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/server/audit";
 import { ANONYMISED, uploadRoot } from "@/server/documents";
 import { AppError } from "@/server/errors";
+import { assertNotDemo } from "@/server/demo";
 
 /** Scans are removed first: if the database step then fails, the next run simply tries again. */
 async function removeScans(claimIds: string[]) {
@@ -64,6 +65,7 @@ export async function runRetention(days: number, now = new Date()): Promise<numb
 
 /** A patient's own request to be erased. Claims still running are needed, so those must be closed first. */
 export async function erasePatient(userId: string, patientId: string): Promise<void> {
+  assertNotDemo();
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
     include: { claims: { select: { id: true, status: true } } },

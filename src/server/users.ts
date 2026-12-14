@@ -4,6 +4,7 @@ import { passwordResetSchema, userCreateSchema, userUpdateSchema } from "@/lib/v
 import { audit } from "@/server/audit";
 import { AppError } from "@/server/errors";
 import { hashPassword } from "@/server/password";
+import { assertNotDemo } from "@/server/demo";
 
 // Password hashes never leave this file.
 const publicFields = { id: true, name: true, phone: true, role: true, active: true } as const;
@@ -11,6 +12,7 @@ const publicFields = { id: true, name: true, phone: true, role: true, active: tr
 export const listUsers = () => prisma.user.findMany({ select: publicFields, orderBy: { name: "asc" } });
 
 export async function createUser(actorId: string, input: unknown) {
+  assertNotDemo();
   const { password, ...data } = userCreateSchema.parse(input);
   const passwordHash = await hashPassword(password);
   return prisma.$transaction(async (tx) => {
@@ -24,6 +26,7 @@ export async function createUser(actorId: string, input: unknown) {
 }
 
 export async function updateUser(actorId: string, id: string, input: unknown) {
+  assertNotDemo();
   const data = userUpdateSchema.parse(input);
   return prisma.$transaction(
     async (tx) => {
@@ -41,6 +44,7 @@ export async function updateUser(actorId: string, id: string, input: unknown) {
 }
 
 export async function resetPassword(actorId: string, id: string, input: unknown) {
+  assertNotDemo();
   const { password } = passwordResetSchema.parse(input);
   const passwordHash = await hashPassword(password);
   await prisma.$transaction(async (tx) => {

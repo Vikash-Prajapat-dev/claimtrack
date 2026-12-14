@@ -105,3 +105,26 @@ Choices made where SPEC.md was silent or unclear.
 - **Backups** are one AES-256 file (GnuPG) of database and documents in `./backups`, at start and at
   02:00 India time, kept 14 days. Nothing is written until `BACKUP_PASSPHRASE` is set, and the backup
   container shows unhealthy. `restore.sh` puts one back. They stay on the same PC unless copied off.
+
+## Phase 6
+
+### Demo mode (`DEMO_MODE=true`)
+- Claims, history entries and payments work as normal. Setup screens, user accounts, file uploads and
+  erasing patients are refused, so one visitor cannot lock out or spoil the demo for the next.
+- One button per role on the login page. The login attempt limit is off, because the demo password is public.
+- A nightly Vercel cron (`vercel.json`, 02:30 UTC) empties and reseeds the database. It runs only with
+  demo mode, `CRON_SECRET`, and a database that is empty or holds "Demo Hospital".
+- Vercel settings: `DEMO_MODE`, `DATABASE_URL` (Neon, direct connection), `AUTH_SECRET`, `APP_URL`,
+  `SEED_PASSWORD`, `CRON_SECRET`. After the first deploy, call `/api/demo/reset` once to fill the database.
+
+### Landing page
+- "Try the live demo" shows only in demo mode. A hospital's own install shows "Log in".
+- The repository address is in `src/lib/links.ts`. The footer contact is a placeholder.
+
+### Phone app (PWA)
+- Only an offline notice is kept on the device. Claim and patient pages are never cached.
+- Installing needs HTTPS or `localhost`; a plain `http://` address on the hospital network will not offer it.
+
+### Hindi
+- A test checks that Hindi has every English message. Reason codes, checklist items, names and notes are
+  data typed by users and are shown as entered.

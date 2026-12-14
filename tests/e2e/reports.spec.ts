@@ -71,9 +71,9 @@ test("the admin exports and erases a patient, and the audit log shows it", async
   await expect(desk.getByText(phone)).toHaveCount(0);
 
   await page.getByRole("link", { name: "Audit log" }).click();
-  await expect(page.getByText(/ERASE · Patient/).first()).toBeVisible();
+  await expect(page.getByText(/Patient details erased · Patient/).first()).toBeVisible();
   await page.getByLabel("Action").selectOption("EXPORT");
   await page.getByRole("button", { name: "Filter" }).click();
-  await expect(page.getByText(/EXPORT · Patient/).first()).toBeVisible();
-  await expect(page.getByText(/ERASE · Patient/)).toHaveCount(0);
+  await expect(page.getByText(/Data exported · Patient/).first()).toBeVisible();
+  await expect(page.getByText(/Patient details erased · Patient/)).toHaveCount(0);
 });

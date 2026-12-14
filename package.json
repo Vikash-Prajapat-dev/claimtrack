@@ -9,6 +9,8 @@
   },
   "scripts": {
     "dev": "next dev -p 3009",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma migrate deploy && next build",
     "build": "next build",
     "start": "next start -p 3009",
     "lint": "eslint .",

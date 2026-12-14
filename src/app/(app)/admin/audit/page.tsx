@@ -13,6 +13,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const page = Math.min(Math.max(1, Math.floor(Number(query.page)) || 1), 1_000_000);
   const action = query.action || undefined;
   const [log, t, locale] = await Promise.all([listAudit({ page, action }), getTranslations(), getLocale()]);
+  const actionName = (code: string) => (t.has(`audit.actions.${code}`) ? t(`audit.actions.${code}`) : code);
   const link = (to: number) => `/admin/audit?${new URLSearchParams({ page: String(to), ...(action && { action }) })}`;
 
   return (
@@ -23,7 +24,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <option value="">{t("audit.all")}</option>
           {log.actions.map((name) => (
             <option key={name} value={name}>
-              {name}
+              {actionName(name)}
             </option>
           ))}
         </Select>
@@ -35,7 +36,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         {log.entries.map((entry) => (
           <li key={entry.id} className="py-2">
             <p className="font-semibold">
-              {entry.action} · {entry.entity} {log.claimNos.get(entry.entityId) ?? entry.entityId}
+              {actionName(entry.action)} · {entry.entity} {log.claimNos.get(entry.entityId) ?? entry.entityId}
             </p>
             <p className="text-muted-foreground">
               {formatTime(entry.at, locale)} · {entry.actor?.name ?? t("audit.system")}

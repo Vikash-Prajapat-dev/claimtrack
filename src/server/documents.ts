@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { checklistUpdateSchema } from "@/lib/validation";
 import { audit } from "@/server/audit";
 import { AppError } from "@/server/errors";
+import { assertNotDemo } from "@/server/demo";
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -41,6 +42,7 @@ export async function markDocument(userId: string, claimId: string, itemId: stri
 }
 
 export async function attachDocument(userId: string, claimId: string, itemId: string, file: unknown) {
+  assertNotDemo();
   const refuse = () => new AppError("BAD_FILE", "Send a PDF, JPG or PNG of up to 5 MB", "file");
   if (!(file instanceof File) || file.size === 0 || file.size > MAX_FILE_BYTES) throw refuse();
   const bytes = Buffer.from(await file.arrayBuffer());

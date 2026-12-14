@@ -6,6 +6,7 @@ import { AuthError, CredentialsSignin } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { isDemoMode } from "@/lib/demo";
 import type { FormState } from "@/lib/form-state";
 import { resolveLocale } from "@/lib/locale";
 import { parseLocalTime } from "@/lib/time";
@@ -19,6 +20,7 @@ import { AppError, toAppError } from "@/server/errors";
 import { createPayer, updatePayer } from "@/server/payers";
 import { createReasonCode, updateReasonCode } from "@/server/reason-codes";
 import { erasePatient } from "@/server/retention";
+import { demoUsers } from "@/server/seed-data";
 import { authorise, type CurrentUser } from "@/server/session";
 import { updateSettings } from "@/server/settings";
 import { createUser, resetPassword, updateUser } from "@/server/users";
@@ -49,6 +51,16 @@ export async function logIn(_state: FormState, form: FormData): Promise<FormStat
     const limited = error instanceof CredentialsSignin && error.code === "rate_limited";
     return { status: "error", code: limited ? "RATE_LIMITED" : "BAD_LOGIN" };
   }
+}
+
+/** One-click entry to the public demo. Does nothing anywhere else. */
+export async function demoLogIn(role: Role, state: FormState): Promise<FormState> {
+  const user = demoUsers.find((candidate) => candidate.role === role);
+  if (!isDemoMode() || !user) return { status: "error", code: "FORBIDDEN" };
+  const form = new FormData();
+  form.set("phone", user.phone);
+  form.set("password", process.env.SEED_PASSWORD ?? "");
+  return logIn(state, form);
 }
 
 export async function logOut() {
