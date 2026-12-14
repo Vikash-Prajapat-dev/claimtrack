@@ -145,6 +145,7 @@ model ClaimEvent {
 
   corrects    ClaimEvent? @relation("Correction", fields: [correctsId], references: [id], onDelete: Restrict)
   correctedBy ClaimEvent? @relation("Correction")
+  payment     Payment?
 
   claim      Claim @relation(fields: [claimId], references: [id])
   recordedBy User  @relation(fields: [recordedById], references: [id])
@@ -172,8 +173,11 @@ model Payment {
   deductionsPaise BigInt   @default(0) @map("deductions_paise")
   deductionReason String?  @map("deduction_reason")
   reference       String?
+  /// The history entry for this payment. If that entry is corrected, this payment no longer counts.
+  eventId         String?  @unique @map("event_id")
 
-  claim Claim @relation(fields: [claimId], references: [id])
+  claim Claim       @relation(fields: [claimId], references: [id])
+  event ClaimEvent? @relation(fields: [eventId], references: [id], onDelete: Restrict)
 
   @@index([claimId])
 }

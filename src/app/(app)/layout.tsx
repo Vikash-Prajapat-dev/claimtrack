@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { logOut } from "@/app/actions";
 import { LanguageToggle } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
-import { allRoles, claimReaders, hasRole } from "@/lib/roles";
+import { allRoles, boardReaders, claimReaders, hasRole } from "@/lib/roles";
 import { requirePage } from "@/server/session";
 
 // The header only. Each page checks the role itself, because a layout is not re-run on every visit.
@@ -12,7 +12,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const t = await getTranslations();
   const links = [
     { href: "/home", label: t("nav.home") },
-    ...(hasRole(user.role, claimReaders) ? [{ href: "/claims", label: t("nav.claims") }] : []),
+    ...(hasRole(user.role, boardReaders) ? [{ href: "/board", label: t("nav.board") }] : []),
+    ...(hasRole(user.role, claimReaders)
+      ? [
+          { href: "/claims", label: t("nav.claims") },
+          { href: "/payments", label: t("nav.payments") },
+        ]
+      : []),
     ...(user.role === "ADMIN"
       ? [
           { href: "/admin/payers", label: t("nav.payers") },

@@ -14,6 +14,7 @@ export type ErrorCode =
   | "EVENT_TOO_EARLY"
   | "NOT_LATEST"
   | "BAD_FILE"
+  | "OVERPAYMENT"
   | "INTERNAL";
 
 const statusByCode: Record<ErrorCode, number> = {
@@ -28,6 +29,7 @@ const statusByCode: Record<ErrorCode, number> = {
   EVENT_TOO_EARLY: 409,
   NOT_LATEST: 409,
   BAD_FILE: 400,
+  OVERPAYMENT: 409,
   INTERNAL: 500,
 };
 

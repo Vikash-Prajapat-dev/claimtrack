@@ -82,7 +82,8 @@ async function main() {
       for (const claim of claims) {
         const { payerIndex, patient, events, payment, missingDocuments, ...fields } = claim;
         const received = settings.checklistTemplate.length - missingDocuments;
-        await tx.claim.create({
+        const created = await tx.claim.create({
+          include: { events: { where: { kind: "PAYMENT_RECEIVED" } } },
           data: {
             ...fields,
             payer: { connect: { id: payerIds[payerIndex]! } },
@@ -101,6 +102,9 @@ async function main() {
             payments: payment ? { create: payment } : undefined,
           },
         });
+        if (created.events[0]) {
+          await tx.payment.updateMany({ where: { claimId: created.id }, data: { eventId: created.events[0].id } });
+        }
       }
 
       await tx.auditLog.create({

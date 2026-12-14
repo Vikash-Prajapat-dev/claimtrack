@@ -101,7 +101,7 @@ export const claimCreateSchema = z.strictObject({
   consent: z.literal(true),
 });
 
-/** Final bills and payments get their own screens in Phase 4. */
+/** Payments are not here: they carry deductions and go through their own route. */
 export const recordableKinds = [
   "PRE_AUTH_SENT",
   "QUERY_RAISED",
@@ -109,10 +109,14 @@ export const recordableKinds = [
   "PRE_AUTH_APPROVED",
   "PRE_AUTH_REJECTED",
   "ENHANCEMENT_REQUESTED",
+  "FINAL_BILL_SENT",
+  "FINAL_AUTH_APPROVED",
+  "FINAL_AUTH_REJECTED",
   "CLOSED",
 ] as const;
 
-export const needsAmount = (kind: string) => kind === "PRE_AUTH_APPROVED" || kind === "ENHANCEMENT_REQUESTED";
+const amountKinds = ["PRE_AUTH_APPROVED", "ENHANCEMENT_REQUESTED", "FINAL_BILL_SENT", "FINAL_AUTH_APPROVED"];
+export const needsAmount = (kind: string) => amountKinds.includes(kind);
 export const reasonKindFor = (kind: string) =>
   kind === "QUERY_RAISED" ? ("QUERY" as const) : kind.endsWith("_REJECTED") ? ("REJECTION" as const) : null;
 
@@ -136,3 +140,25 @@ export const eventCreateSchema = z
   });
 
 export const checklistUpdateSchema = z.strictObject({ received: z.boolean() });
+
+export const paymentCreateSchema = z
+  .strictObject({
+    /** When the money arrived. Left out, it is now. */
+    at: instant.nullish(),
+    amountPaise: paise,
+    deductionsPaise: paise.default(0n),
+    deductionReason: z.string().max(40).nullish(),
+    reference: optionalText(80),
+    note: optionalText(500),
+    correctsId: z.string().min(1).nullish(),
+  })
+  .superRefine((payment, context) => {
+    const require = (missing: boolean, path: string) => {
+      if (missing) context.addIssue({ code: "custom", path: [path], message: "Required for this entry" });
+    };
+    require(payment.amountPaise + payment.deductionsPaise === 0n, "amountPaise");
+    require(payment.deductionsPaise > 0n && !payment.deductionReason, "deductionReason");
+    require(Boolean(payment.correctsId) && !payment.note, "note");
+  });
+
+export const dischargeSchema = z.strictObject({ dischargedAt: instant.nullish() });

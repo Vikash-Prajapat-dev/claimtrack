@@ -70,3 +70,19 @@ Choices made where SPEC.md was silent or unclear.
   deactivated instead. A reason code's kind and code are fixed once created.
 - **Audit log** already records logins and setup changes. The viewer and claim views are Phase 5.
 - **Users and settings** are managed by server actions only; SPEC section 7 lists no API for them.
+
+## Made in Phase 4
+
+- **Shortfall to collect from the patient** is the part of the final bill the insurer did not approve,
+  plus every deduction on its payments. What the patient has already paid is not tracked. **TDS is not
+  handled:** entered as a deduction it would wrongly count against the patient.
+- **Still due from the insurer** is approved minus received minus deducted. A payment above that is
+  refused. Closing a claim writes off whatever was still due.
+- **`Payment.event_id`** (added column) ties a payment to its history entry, so correcting the latest
+  payment removes the old one from the totals without deleting it.
+- **Board** lists requests waiting for the insurer, most overdue first. Stopped clocks (a query to answer)
+  come after the running ones. It counts down on the server's clock, asks again every 15 seconds, and
+  says so when it stops updating. Only Desk and Manager see it (SPEC section 7).
+- **Discharge time** is a field on the claim, open once the final bill is sent. It can be changed, and
+  each change is in the audit log.
+- **Payments list** shows every claim with a final authorisation, oldest first. Ageing is Phase 5.

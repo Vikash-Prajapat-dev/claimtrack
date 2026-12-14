@@ -10,10 +10,10 @@ import type { FormState } from "@/lib/form-state";
 import { resolveLocale } from "@/lib/locale";
 import { parseLocalTime } from "@/lib/time";
 import { rupeesToPaise } from "@/lib/money";
-import { adminOnly, claimWriters, deskOnly } from "@/lib/roles";
+import { adminOnly, billingOnly, claimWriters, deskOnly } from "@/lib/roles";
 import { hospitalSettingsSchema } from "@/lib/settings";
 import { signIn, signOut } from "@/server/auth";
-import { addEvent, createClaim } from "@/server/claims";
+import { addEvent, addPayment, createClaim, setDischarge } from "@/server/claims";
 import { attachDocument, markDocument } from "@/server/documents";
 import { AppError, toAppError } from "@/server/errors";
 import { createPayer, updatePayer } from "@/server/payers";
@@ -167,4 +167,22 @@ export async function setDocumentReceived(claimId: string, itemId: string, recei
 
 export async function uploadDocument(claimId: string, itemId: string, _state: FormState, form: FormData) {
   return asRole(deskOnly, (user) => attachDocument(user.id, claimId, itemId, form.get("file")));
+}
+
+export async function addClaimPayment(claimId: string, correctsId: string | null, _state: FormState, form: FormData) {
+  return asRole(billingOnly, async (user) =>
+    addPayment(user.id, claimId, {
+      at: timeField(form, "at"),
+      amountPaise: paiseField(form, "amountPaise") ?? "0",
+      deductionsPaise: paiseField(form, "deductionsPaise") ?? "0",
+      deductionReason: text(form, "deductionReason") || null,
+      reference: text(form, "reference"),
+      note: text(form, "note"),
+      correctsId,
+    }),
+  );
+}
+
+export async function saveDischarge(claimId: string, _state: FormState, form: FormData) {
+  return asRole(claimWriters, (user) => setDischarge(user.id, claimId, { dischargedAt: timeField(form, "dischargedAt") }));
 }

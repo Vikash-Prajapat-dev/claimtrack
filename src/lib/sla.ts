@@ -61,12 +61,17 @@ export function requestClocks(events: readonly ClockEvent[], rules: ClockRules):
   return clocks;
 }
 
+export function levelFor(elapsedMs: number, allowedMs: number, amberAtPercent: number): Level {
+  if (elapsedMs > allowedMs) return "red";
+  return elapsedMs * 100 >= allowedMs * amberAtPercent ? "amber" : "green";
+}
+
 export function clockState(clock: RequestClock, now: Date, amberAtPercent: number) {
   const allowedMs = clock.minutes * MINUTE;
   const until = clock.answeredAt ?? clock.pausedAt ?? now;
   const elapsedMs = until.getTime() - clock.sentAt.getTime() - clock.pausedMs;
   const breached = elapsedMs > allowedMs;
-  const level: Level = breached ? "red" : elapsedMs * 100 >= allowedMs * amberAtPercent ? "amber" : "green";
+  const level = levelFor(elapsedMs, allowedMs, amberAtPercent);
   return {
     /** Unknown while paused: it depends on when the query is answered. */
     deadline: clock.pausedAt ? null : new Date(clock.sentAt.getTime() + allowedMs + clock.pausedMs),

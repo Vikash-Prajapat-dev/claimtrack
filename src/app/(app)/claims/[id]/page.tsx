@@ -1,18 +1,21 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { addClaimEvent, setDocumentReceived, uploadDocument } from "@/app/actions";
+import { addClaimEvent, addClaimPayment, saveDischarge, setDocumentReceived, uploadDocument } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { EventFields } from "@/components/event-fields";
+import { PaymentFields } from "@/components/payment-fields";
 import { Card, CardContent } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
 import { allowedEvents, effectiveEvents } from "@/lib/claim-state";
 import { formatPaise } from "@/lib/money";
-import { claimReaders, claimWriters, deskOnly, hasRole } from "@/lib/roles";
+import { billingOnly, claimReaders, claimWriters, deskOnly, hasRole } from "@/lib/roles";
+import { settle } from "@/lib/settlement";
 import { clockState, requestClocks } from "@/lib/sla";
 import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { recordableKinds } from "@/lib/validation";
 import { audit } from "@/server/audit";
-import { getClaim } from "@/server/claims";
+import { getClaim, standingPayments } from "@/server/claims";
 import { AppError } from "@/server/errors";
 import { listReasonCodes } from "@/server/reason-codes";
 import { requirePage } from "@/server/session";
@@ -39,6 +42,11 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
   const correctable = latest && recordableKinds.some((kind) => kind === latest.kind) ? latest : undefined;
   const correctionKinds = correctable ? canRecord(allowedEvents(current.slice(0, -1))) : [];
   const now = new Date();
+  const payments = standingPayments(claim.events, claim.payments);
+  const settlement = settle(current, payments);
+  const deductionReasons = reasons.filter((reason) => reason.kind === "DEDUCTION");
+  const canPay = hasRole(user.role, billingOnly);
+  const billSent = current.some((event) => event.kind === "FINAL_BILL_SENT");
   const clocks = requestClocks(current, { ...claim.payer, queryStopsClock: settings.queryStopsClock });
   const minutes = (ms: number) => Math.round(Math.abs(ms) / 60_000);
   const reasonLabel = (code: string) => reasons.find((reason) => reason.code === code)?.label ?? code;
@@ -56,6 +64,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
     ["estimatedPaise", formatPaise(claim.estimatedPaise)],
     ["approvedPaise", claim.approvedPaise === null ? null : formatPaise(claim.approvedPaise)],
     ["admittedAt", claim.admittedAt && formatTime(claim.admittedAt, locale)],
+    ["dischargedAt", claim.dischargedAt && formatTime(claim.dischargedAt, locale)],
   ] as const;
 
   return (
@@ -91,6 +100,26 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
                 </div>
               );
             })}
+          </CardContent>
+        </Card>
+      )}
+
+      {settlement && (
+        <Card>
+          <CardContent className="flex flex-col gap-3">
+            <h2 className="font-semibold">{t("payments.summary")}</h2>
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              {(["billedPaise", "approvedPaise", "receivedPaise", "deductionsPaise", "outstandingPaise", "shortfallPaise"] as const).map(
+                (key) => (
+                  <div key={key} data-testid={key}>
+                    <dt className="text-muted-foreground">{t(`payments.${key}`)}</dt>
+                    <dd className={cn("font-semibold", key === "shortfallPaise" && settlement[key] > 0n && "text-destructive")}>
+                      {formatPaise(key === "outstandingPaise" && claim.status === "CLOSED" ? 0n : settlement[key])}
+                    </dd>
+                  </div>
+                ),
+              )}
+            </dl>
           </CardContent>
         </Card>
       )}
@@ -160,11 +189,56 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
                 {event.correctsId && ` · ${t("claim.correction")}`}
               </p>
               {event.reasonCode && <p>{reasonLabel(event.reasonCode)}</p>}
+              {claim.payments
+                .filter((payment) => payment.eventId === event.id)
+                .map((payment) => (
+                  <p key={payment.id}>
+                    {payment.deductionsPaise > 0n &&
+                      `${t("payments.deductionsPaise")}: ${formatPaise(payment.deductionsPaise)} (${reasonLabel(payment.deductionReason ?? "")})`}
+                    {payment.reference && ` · ${payment.reference}`}
+                  </p>
+                ))}
               {event.note && <p className="text-muted-foreground">{event.note}</p>}
             </li>
           ))}
         </ol>
       </section>
+
+      {canPay && allowedEvents(claim.events).includes("PAYMENT_RECEIVED") && (
+        <Card>
+          <CardContent className="flex flex-col gap-3">
+            <h2 className="font-semibold">{t("payments.record")}</h2>
+            <ActionForm
+              key={claim.events.length}
+              action={addClaimPayment.bind(null, claim.id, null)}
+              submitLabel={t("payments.record")}
+            >
+              <PaymentFields reasons={deductionReasons} />
+            </ActionForm>
+          </CardContent>
+        </Card>
+      )}
+
+      {canPay && latest?.kind === "PAYMENT_RECEIVED" && (
+        <details key={latest.id} className="rounded-xl border p-4">
+          <summary className="cursor-pointer font-semibold">{t("payments.correct")}</summary>
+          <p className="my-2 text-sm text-muted-foreground">{t("claim.correctHint")}</p>
+          <ActionForm action={addClaimPayment.bind(null, claim.id, latest.id)} submitLabel={t("payments.record")}>
+            <PaymentFields reasons={deductionReasons} noteRequired />
+          </ActionForm>
+        </details>
+      )}
+
+      {hasRole(user.role, claimWriters) && billSent && (
+        <details className="rounded-xl border p-4">
+          <summary className="cursor-pointer font-semibold">{t("claim.discharge")}</summary>
+          <ActionForm action={saveDischarge.bind(null, claim.id)} submitLabel={t("common.save")} className="mt-3">
+            <Field label={t("fields.dischargedAt")} hint={t("claim.atHint")}>
+              <Input name="dischargedAt" type="datetime-local" />
+            </Field>
+          </ActionForm>
+        </details>
+      )}
 
       {hasRole(user.role, claimWriters) && next.length > 0 && (
         <Card>
