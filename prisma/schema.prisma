@@ -1,0 +1,197 @@
+// Data model from SPEC.md section 4. Money is integer paise (BigInt).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DESK
+  BILLING
+  MANAGER
+}
+
+enum PayerKind {
+  INSURER
+  TPA
+  GOVT_SCHEME
+}
+
+enum ClaimStatus {
+  DRAFT
+  PRE_AUTH_PENDING
+  QUERY_PENDING
+  PRE_AUTH_APPROVED
+  PRE_AUTH_REJECTED
+  ENHANCEMENT_PENDING
+  FINAL_AUTH_PENDING
+  FINAL_AUTH_APPROVED
+  FINAL_AUTH_REJECTED
+  PAYMENT_RECEIVED
+  CLOSED
+}
+
+enum ClaimEventKind {
+  PRE_AUTH_SENT
+  QUERY_RAISED
+  QUERY_ANSWERED
+  PRE_AUTH_APPROVED
+  PRE_AUTH_REJECTED
+  ENHANCEMENT_REQUESTED
+  FINAL_BILL_SENT
+  FINAL_AUTH_APPROVED
+  FINAL_AUTH_REJECTED
+  PAYMENT_RECEIVED
+  CLOSED
+}
+
+enum ReasonKind {
+  QUERY
+  REJECTION
+  DEDUCTION
+}
+
+model Hospital {
+  id       String @id @default(cuid())
+  name     String
+  settings Json
+}
+
+model User {
+  id           String  @id @default(cuid())
+  name         String
+  phone        String  @unique
+  passwordHash String  @map("password_hash")
+  role         Role
+  active       Boolean @default(true)
+
+  claims    Claim[]
+  events    ClaimEvent[]
+  auditLogs AuditLog[]
+}
+
+model Payer {
+  id               String    @id @default(cuid())
+  name             String    @unique
+  kind             PayerKind
+  preauthMinutes   Int       @default(60) @map("preauth_minutes")
+  finalauthMinutes Int       @default(180) @map("finalauth_minutes")
+  contact          String?
+  notes            String?
+
+  claims Claim[]
+}
+
+model Patient {
+  id         String  @id @default(cuid())
+  name       String
+  phone      String?
+  age        Int?
+  sex        String?
+  anonymised Boolean @default(false)
+
+  claims Claim[]
+}
+
+model Claim {
+  id             String      @id @default(cuid())
+  claimNo        String      @unique @map("claim_no")
+  patientId      String      @map("patient_id")
+  payerId        String      @map("payer_id")
+  policyNo       String      @map("policy_no")
+  tpaRef         String?     @map("tpa_ref")
+  doctor         String?
+  procedure      String?
+  estimatedPaise BigInt      @map("estimated_paise")
+  approvedPaise  BigInt?     @map("approved_paise")
+  admittedAt     DateTime?   @map("admitted_at") @db.Timestamptz(3)
+  dischargedAt   DateTime?   @map("discharged_at") @db.Timestamptz(3)
+  status         ClaimStatus @default(DRAFT)
+  createdById    String      @map("created_by")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  patient   Patient         @relation(fields: [patientId], references: [id])
+  payer     Payer           @relation(fields: [payerId], references: [id])
+  createdBy User            @relation(fields: [createdById], references: [id])
+  events    ClaimEvent[]
+  checklist ChecklistItem[]
+  payments  Payment[]
+
+  @@index([status])
+  @@index([payerId])
+  @@index([patientId])
+}
+
+// Append-only. A database trigger refuses UPDATE and DELETE (see the init migration).
+model ClaimEvent {
+  id           String         @id @default(cuid())
+  claimId      String         @map("claim_id")
+  kind         ClaimEventKind
+  at           DateTime       @db.Timestamptz(3)
+  recordedAt   DateTime       @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  recordedById String         @map("recorded_by")
+  amountPaise  BigInt?        @map("amount_paise")
+  reasonCode   String?        @map("reason_code")
+  note         String?
+
+  claim      Claim @relation(fields: [claimId], references: [id])
+  recordedBy User  @relation(fields: [recordedById], references: [id])
+
+  @@index([claimId, at])
+}
+
+model ChecklistItem {
+  id       String  @id @default(cuid())
+  claimId  String  @map("claim_id")
+  name     String
+  received Boolean @default(false)
+  fileUrl  String? @map("file_url")
+
+  claim Claim @relation(fields: [claimId], references: [id])
+
+  @@index([claimId])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  claimId         String   @map("claim_id")
+  receivedAt      DateTime @map("received_at") @db.Timestamptz(3)
+  amountPaise     BigInt   @map("amount_paise")
+  deductionsPaise BigInt   @default(0) @map("deductions_paise")
+  deductionReason String?  @map("deduction_reason")
+  reference       String?
+
+  claim Claim @relation(fields: [claimId], references: [id])
+
+  @@index([claimId])
+}
+
+model ReasonCode {
+  id    String     @id @default(cuid())
+  kind  ReasonKind
+  code  String
+  label String
+
+  @@unique([kind, code])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entity      String
+  entityId    String   @map("entity_id")
+  at          DateTime @default(now()) @db.Timestamptz(3)
+  ip          String?
+  meta        Json?
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([at])
+}

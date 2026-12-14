@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "ClaimTrack: cashless claim tracker",
+    "description": "Free cashless claim tracker for hospital insurance desks."
+  },
+  "home": {
+    "headline": "Prove every delay. Chase every claim.",
+    "sub": "Free cashless claim tracker for hospital insurance desks.",
+    "noticeTitle": "ClaimTrack does not connect to any insurer or TPA",
+    "notice": "It is a tracker that your staff fill in. Nothing is sent to any insurer.",
+    "status": "Setup is in progress. Login and claim screens are not built yet."
+  }
+}
