@@ -11,7 +11,7 @@ export default function HomePage() {
       <p className="text-lg text-muted-foreground">{t("sub")}</p>
       <Card>
         <CardHeader>
-          <CardTitle>{t("noticeTitle")}</CardTitle>
+          <CardTitle className="leading-snug">{t("noticeTitle")}</CardTitle>
           <CardDescription>{t("notice")}</CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">{t("status")}</CardContent>
