@@ -44,6 +44,30 @@ services:
       retries: 5
       start_period: 30s
 
+  backup:
+    build: ./docker/backup
+    image: claimtrack-backup
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: claimtrack
+      PGDATABASE: claimtrack
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+    volumes:
+      - uploads:/data/uploads
+      # A folder on this PC, so the files can be copied to another drive.
+      - ./backups:/backups
+    healthcheck:
+      # Unhealthy when the newest backup is more than 26 hours old.
+      test: ["CMD-SHELL", "find /backups -name 'claimtrack-*.tar.gpg' -mmin -1560 | grep -q ."]
+      interval: 5m
+      timeout: 10s
+      start_period: 2m
+
 volumes:
   db-data:
   uploads:

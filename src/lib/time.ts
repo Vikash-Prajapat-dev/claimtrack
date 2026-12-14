@@ -10,6 +10,11 @@ export function parseLocalTime(value: string): Date {
   return date;
 }
 
+/** The start of a day in India, from the value of a date input. */
+export function parseDay(value: string): Date {
+  return parseLocalTime(`${value}T00:00`);
+}
+
 export function formatTime(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" }).format(date);
 }

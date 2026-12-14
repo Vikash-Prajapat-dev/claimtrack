@@ -8,7 +8,7 @@
     "sub": "Free cashless claim tracker for hospital insurance desks.",
     "noticeTitle": "ClaimTrack does not connect to any insurer or TPA",
     "notice": "It is a tracker that your staff fill in. Nothing is sent to any insurer.",
-    "status": "Staff can log requests, watch deadlines and record payments. Reports are not built yet.",
+    "status": "Staff can log requests, watch deadlines, record payments and see reports.",
     "login": "Log in"
   },
   "common": {
@@ -30,7 +30,10 @@
     "logOut": "Log out",
     "claims": "Claims",
     "board": "Deadline board",
-    "payments": "Payments"
+    "payments": "Payments",
+    "reports": "Reports",
+    "patients": "Patient data",
+    "audit": "Audit log"
   },
   "roles": {
     "ADMIN": "Admin",
@@ -40,7 +43,7 @@
   },
   "appHome": {
     "welcome": "Welcome, {name}",
-    "status": "Reports and exports arrive in the next phase."
+    "status": "Use the menu above to open your screens."
   },
   "fields": {
     "phone": "Phone number",
@@ -84,7 +87,8 @@
     "deductionsPaise": "Deductions (₹)",
     "deductionReason": "Deduction reason",
     "reference": "Payment reference (UTR)",
-    "dischargedAt": "Discharge date and time"
+    "dischargedAt": "Discharge date and time",
+    "confirm": "Confirmation"
   },
   "payers": {
     "add": "Add an insurer, TPA or scheme",
@@ -133,7 +137,8 @@
     "EVENT_TOO_EARLY": "The time is before the previous entry",
     "NOT_LATEST": "Only the latest entry can be corrected. Reload the page.",
     "BAD_FILE": "Upload a PDF, JPG or PNG of up to 5 MB",
-    "OVERPAYMENT": "This is more than the approved amount still unpaid"
+    "OVERPAYMENT": "This is more than the approved amount still unpaid",
+    "OPEN_CLAIMS": "Close this patient's claims first"
   },
   "claim": {
     "new": "New claim",
@@ -245,5 +250,46 @@
     "totals": "{count} claims · due from insurers {outstanding} · to collect from patients {shortfall}",
     "row": "Approved {approved} · received {received} · due {outstanding} · from patient {shortfall}",
     "limited": "Showing the oldest {count}. Totals cover all."
+  },
+  "reports": {
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "csv": "Download CSV",
+    "preAuth": "Pre-authorisation and enhancement times",
+    "finalAuth": "Final authorisation times",
+    "median": "Median (min)",
+    "p90": "90th percentile (min)",
+    "within": "Within deadline",
+    "answered": "Answered",
+    "overdue": "Overdue, no reply",
+    "timesHint": "Times leave out the minutes a query held the clock. A request past its deadline with no reply counts as late.",
+    "rejections": "Rejections",
+    "rate": "Rejection rate",
+    "rejected": "Rejected / decided",
+    "topReasons": "Top reasons",
+    "ageing": "Money still due (as of now, ignores the dates above)",
+    "totals": "Due from insurers {outstanding} · to collect from patients {shortfall}",
+    "days": "{band} days",
+    "total": "Total",
+    "oldest": "Oldest unpaid claims",
+    "age": "{days} days"
+  },
+  "audit": {
+    "action": "Action",
+    "all": "All actions",
+    "filter": "Filter",
+    "system": "System",
+    "newer": "Newer",
+    "older": "Older",
+    "count": "{count} entries"
+  },
+  "patients": {
+    "hint": "For a patient asking for their data or for it to be erased. Search by their exact phone number or a claim number.",
+    "search": "Phone number or claim number",
+    "none": "No patient found.",
+    "export": "Download their data",
+    "erase": "Erase patient details",
+    "confirm": "Erase this patient's name, phone, policy number and scanned documents. This cannot be undone."
   }
 }

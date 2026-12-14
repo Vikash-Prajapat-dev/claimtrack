@@ -16,7 +16,9 @@ const types = [
   { extension: "png", mime: "image/png", magic: [0x89, 0x50, 0x4e, 0x47] },
 ];
 
-const root = () => path.resolve(process.env.UPLOAD_DIR || "./data/uploads");
+export const uploadRoot = () => path.resolve(process.env.UPLOAD_DIR || "./data/uploads");
+/** Written over patient details once they are erased. */
+export const ANONYMISED = "ANONYMISED";
 
 async function findItem(claimId: string, itemId: string) {
   const item = await prisma.checklistItem.findFirst({ where: { id: itemId, claimId } });
@@ -45,13 +47,17 @@ export async function attachDocument(userId: string, claimId: string, itemId: st
   const type = types.find(({ magic }) => magic.every((byte, i) => bytes[i] === byte));
   if (!type) throw refuse();
   const item = await findItem(claimId, itemId);
+  const claim = await prisma.claim.findUnique({ where: { id: claimId }, select: { policyNo: true } });
+  if (claim?.policyNo === ANONYMISED) {
+    throw new AppError("INVALID_MOVE", "This claim has been anonymised, so nothing can be added");
+  }
 
   // Both parts of the path come from us, not from the upload.
   const fileUrl = `${item.claimId}/${randomUUID()}.${type.extension}`;
-  await mkdir(path.join(root(), item.claimId), { recursive: true });
-  await writeFile(path.join(root(), fileUrl), bytes, { flag: "wx" });
+  await mkdir(path.join(uploadRoot(), item.claimId), { recursive: true });
+  await writeFile(path.join(uploadRoot(), fileUrl), bytes, { flag: "wx" });
   const updated = await save(userId, itemId, { received: true, fileUrl }, "DOCUMENT_UPLOADED");
-  if (item.fileUrl) await rm(path.join(root(), item.fileUrl), { force: true });
+  if (item.fileUrl) await rm(path.join(uploadRoot(), item.fileUrl), { force: true });
   return updated;
 }
 
@@ -59,7 +65,7 @@ export async function readDocument(userId: string, claimId: string, itemId: stri
   const item = await findItem(claimId, itemId);
   const type = types.find(({ extension }) => item.fileUrl?.endsWith(`.${extension}`));
   if (!item.fileUrl || !type) throw new AppError("NOT_FOUND", "No file uploaded");
-  const bytes = await readFile(path.join(root(), item.fileUrl)).catch(() => {
+  const bytes = await readFile(path.join(uploadRoot(), item.fileUrl)).catch(() => {
     throw new AppError("NOT_FOUND", "The file is missing from the server");
   });
   await audit({ actorUserId: userId, action: "DOCUMENT_VIEW", entity: "ChecklistItem", entityId: itemId });

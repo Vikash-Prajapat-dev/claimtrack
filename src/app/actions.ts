@@ -18,6 +18,7 @@ import { attachDocument, markDocument } from "@/server/documents";
 import { AppError, toAppError } from "@/server/errors";
 import { createPayer, updatePayer } from "@/server/payers";
 import { createReasonCode, updateReasonCode } from "@/server/reason-codes";
+import { erasePatient } from "@/server/retention";
 import { authorise, type CurrentUser } from "@/server/session";
 import { updateSettings } from "@/server/settings";
 import { createUser, resetPassword, updateUser } from "@/server/users";
@@ -185,4 +186,11 @@ export async function addClaimPayment(claimId: string, correctsId: string | null
 
 export async function saveDischarge(claimId: string, _state: FormState, form: FormData) {
   return asRole(claimWriters, (user) => setDischarge(user.id, claimId, { dischargedAt: timeField(form, "dischargedAt") }));
+}
+
+export async function erasePatientData(patientId: string, _state: FormState, form: FormData) {
+  return asAdmin(async (user) => {
+    if (form.get("confirm") !== "on") throw new AppError("INVALID_INPUT", "Tick the box first", "confirm");
+    await erasePatient(user.id, patientId);
+  });
 }

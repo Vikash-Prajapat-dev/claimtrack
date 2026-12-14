@@ -86,3 +86,21 @@ Choices made where SPEC.md was silent or unclear.
 - **Discharge time** is a field on the claim, open once the final bill is sent. It can be changed, and
   each change is in the audit log.
 - **Payments list** shows every claim with a final authorisation, oldest first. Ageing is Phase 5.
+
+## Made in Phase 5
+
+- **Retention** runs inside the app, a minute after start and then daily. `RETENTION_DAYS` after a claim is
+  recorded as closed it erases name, phone, age, sex, policy number, TPA reference, procedure **and the
+  scanned documents**. The patient's name stays while they have a newer or open claim. A value below 30
+  or unreadable means nothing is erased. Rejected claims must be closed to be picked up.
+- **Not erased:** claim history (append-only; this is why notes must not hold patient details), doctor,
+  amounts, and copies in backups, which age out after 14 days.
+- **Patient requests** (export, erase) are handled by the Admin, who can search only by exact phone or
+  claim number. Erasing needs all of that patient's claims closed.
+- **CSV and reports** carry no patient name, phone, policy number or procedure.
+- **Performance:** a request past its deadline with no reply counts as late. Times leave out query pauses.
+  Percentiles are interpolated.
+- **Ageing** counts days from the final authorisation, for money still due on claims that are not closed.
+- **Backups** are one AES-256 file (GnuPG) of database and documents in `./backups`, at start and at
+  02:00 India time, kept 14 days. Nothing is written until `BACKUP_PASSPHRASE` is set, and the backup
+  container shows unhealthy. `restore.sh` puts one back. They stay on the same PC unless copied off.
