@@ -8,6 +8,97 @@
     "sub": "Free cashless claim tracker for hospital insurance desks.",
     "noticeTitle": "ClaimTrack does not connect to any insurer or TPA",
     "notice": "It is a tracker that your staff fill in. Nothing is sent to any insurer.",
-    "status": "Setup is in progress. Login and claim screens are not built yet."
+    "status": "Claim screens are not built yet. Staff can log in to set up payers, deadlines, checklists and users.",
+    "login": "Log in"
+  },
+  "common": {
+    "save": "Save",
+    "add": "Add",
+    "saved": "Saved",
+    "otherLanguage": "हिन्दी"
+  },
+  "login": {
+    "title": "Log in",
+    "submit": "Log in"
+  },
+  "nav": {
+    "home": "Home",
+    "payers": "Insurers and TPAs",
+    "reasonCodes": "Reason codes",
+    "settings": "Deadlines and checklist",
+    "users": "Users",
+    "logOut": "Log out"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "DESK": "Insurance desk",
+    "BILLING": "Billing",
+    "MANAGER": "Manager"
+  },
+  "appHome": {
+    "welcome": "Welcome, {name}",
+    "status": "Claims and the deadline board arrive in the next phases."
+  },
+  "fields": {
+    "phone": "Phone number",
+    "password": "Password",
+    "name": "Name",
+    "kind": "Type",
+    "code": "Code",
+    "label": "Description",
+    "role": "Role",
+    "active": "Can log in",
+    "preauthMinutes": "Pre-authorisation deadline (minutes)",
+    "finalauthMinutes": "Final authorisation deadline (minutes)",
+    "contact": "Contact details",
+    "notes": "Notes",
+    "defaultPreauthMinutes": "Default pre-authorisation deadline (minutes)",
+    "defaultFinalauthMinutes": "Default final authorisation deadline (minutes)",
+    "amberAtPercent": "Turn amber after this percentage of the time",
+    "queryStopsClock": "A query from the insurer stops the clock",
+    "checklistTemplate": "Documents, one per line"
+  },
+  "payers": {
+    "add": "Add an insurer, TPA or scheme",
+    "defaultsHint": "Leave a deadline empty to use the hospital default.",
+    "summary": "pre-authorisation {preauth} min, final {finalauth} min",
+    "kinds": {
+      "INSURER": "Insurer",
+      "TPA": "TPA",
+      "GOVT_SCHEME": "Government scheme"
+    }
+  },
+  "reasons": {
+    "add": "Add a reason code",
+    "codeHint": "Capital letters, digits and _. It cannot be changed later.",
+    "kinds": {
+      "QUERY": "Query",
+      "REJECTION": "Rejection",
+      "DEDUCTION": "Deduction"
+    }
+  },
+  "settings": {
+    "deadlines": "Deadlines",
+    "deadlinesHint": "Defaults for new insurers and TPAs. Each one can have its own deadlines.",
+    "checklist": "Document checklist",
+    "checklistHint": "Copied onto each new claim. Claims already open keep their list."
+  },
+  "users": {
+    "add": "Add a user",
+    "phoneHint": "10 digits",
+    "passwordHint": "At least 10 characters",
+    "inactive": "cannot log in",
+    "resetPassword": "Set new password"
+  },
+  "errors": {
+    "BAD_LOGIN": "Wrong phone number or password",
+    "RATE_LIMITED": "Too many attempts. Try again in 15 minutes.",
+    "INVALID_INPUT": "Check this value",
+    "UNAUTHENTICATED": "Please log in again",
+    "FORBIDDEN": "Your role cannot do this",
+    "NOT_FOUND": "Record not found",
+    "DUPLICATE": "This already exists",
+    "LAST_ADMIN": "At least one active admin is needed",
+    "INTERNAL": "Something went wrong. Try again."
   }
 }

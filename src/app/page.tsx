@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { LanguageToggle } from "@/components/language-toggle";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 // Placeholder. The full landing page is Phase 6.
@@ -16,6 +19,12 @@ export default function HomePage() {
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">{t("status")}</CardContent>
       </Card>
+      <div className="flex gap-3">
+        <Button asChild>
+          <Link href="/login">{t("login")}</Link>
+        </Button>
+        <LanguageToggle />
+      </div>
     </main>
   );
 }

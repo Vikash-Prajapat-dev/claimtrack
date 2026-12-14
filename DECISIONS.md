@@ -30,7 +30,22 @@ Choices made where SPEC.md was silent or unclear.
   calls it without a session. It returns only up or down, with 503 when the database is unreachable.
 - **Database port** is published on `127.0.0.1:5439` only (5432 to 5434 are often taken). Change with `DB_PORT`.
 - **Docker Compose** has `db` and `app`. The `backup` service arrives with backups in Phase 5.
-- **Not installed yet:** Auth.js (Phase 2). next-intl is set up now so no screen has to be retrofitted;
-  the locale comes from a `locale` cookie, and the toggle arrives with the login screen.
+- **Language** comes from a `locale` cookie.
 - **Versions:** Next 15 and Prisma 6. `package.json` `overrides` lifts three transitive packages
   (`postcss`, `deepmerge-ts`, `effect`) to patched releases.
+
+## Made in Phase 2
+
+- **Auth.js** is version 5 (`next-auth` 5.0.0-beta.32, pinned), the line built for the App Router.
+- **Sessions** last 12 hours. Role and active status are read from the database on every request, and a
+  password change ends older sessions.
+- **Secure cookies** are used only when `APP_URL` starts with `https://`. Over plain HTTP on a hospital
+  LAN a browser drops a Secure cookie, so nobody could log in. Passwords then cross the LAN unencrypted:
+  ADMIN_GUIDE.md (Phase 7) should explain how to add HTTPS.
+- **Login limit:** 5 wrong passwords lock that phone number for 15 minutes. The count is in memory, so a
+  restart clears it, and someone who knows a staff number can lock that person out for that long.
+- **Checklist template** is one list for the whole hospital, not one per insurer.
+- **No deleting** of payers, reason codes or users, because claims and events refer to them. Users are
+  deactivated instead. A reason code's kind and code are fixed once created.
+- **Audit log** already records logins and setup changes. The viewer and claim views are Phase 5.
+- **Users and settings** are managed by server actions only; SPEC section 7 lists no API for them.
