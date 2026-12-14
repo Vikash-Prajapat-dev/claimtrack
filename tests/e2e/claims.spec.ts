@@ -1,16 +1,8 @@
 // Needs a seeded database and its SEED_PASSWORD. It adds claims, so never point it at real data.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { logIn, password } from "./helpers";
 
-const password = process.env.SEED_PASSWORD ?? "";
 test.skip(!password, "Set SEED_PASSWORD to the seeded users' password");
-
-async function logIn(page: Page, phone: string) {
-  await page.goto("/login");
-  await page.getByLabel("Phone number").fill(phone);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/home$/);
-}
 
 test("the desk logs a pre-authorisation through query, answer, approval and correction", async ({ page }) => {
   await logIn(page, "9000000002");

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: claimtrack
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: claimtrack
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U claimtrack" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://claimtrack:ci-only@localhost:5432/claimtrack
+      APP_URL: http://localhost:3010
+      UPLOAD_DIR: ./data/uploads
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Make throwaway secrets
+        run: |
+          echo "AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "SEED_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npx prisma db seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  docker:
+    # The install a hospital does: a clean `docker compose up`, then an empty setup and one backup.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write .env
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s|^AUTH_SECRET=.*|AUTH_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s/^BACKUP_PASSPHRASE=.*/BACKUP_PASSPHRASE=$(openssl rand -hex 24)/" .env
+      - run: docker compose up -d --build --wait app
+      - run: docker compose exec -T app npm run setup -- "CI Hospital" "CI Admin" 9876500000 > /dev/null
+      - run: curl --fail http://localhost:3009/api/health
+      - run: docker compose up -d backup
+      - run: docker compose exec -T backup backup.sh once
+      - run: docker compose logs
+        if: failure()

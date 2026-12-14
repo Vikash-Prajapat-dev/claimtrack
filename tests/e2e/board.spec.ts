@@ -1,19 +1,11 @@
 // Needs a seeded database and its SEED_PASSWORD. It adds claims, so never point it at real data.
 import { expect, test, type Page } from "@playwright/test";
+import { logIn, password } from "./helpers";
 
-const password = process.env.SEED_PASSWORD ?? "";
 test.skip(!password, "Set SEED_PASSWORD to the seeded users' password");
 
 const unique = String(Date.now()).slice(-7);
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
-
-async function logIn(page: Page, phone: string) {
-  await page.goto("/login");
-  await page.getByLabel("Phone number").fill(phone);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/home$/);
-}
 
 /** A claim whose pre-authorisation went out some minutes ago, to a payer that has 60 minutes. */
 async function sentClaim(page: Page, patient: string, minutesAgo: number): Promise<string> {

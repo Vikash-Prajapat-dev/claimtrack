@@ -10,3 +10,8 @@ test-results/
 playwright-report/
 data/
 backups/
+
+# Local HTTPS setup from ADMIN_GUIDE.md
+Caddyfile
+docker-compose.override.yml
+claimtrack-root.crt

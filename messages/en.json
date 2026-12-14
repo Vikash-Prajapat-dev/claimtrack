@@ -363,7 +363,7 @@
     "privacyTitle": "Privacy",
     "privacy": "Runs on your own computer. Nothing is sent to any insurer.",
     "installTitle": "Install",
-    "installNeeds": "You need Git and Docker. Before the second step, set the passwords and secret in the .env file.",
+    "installNeeds": "You need Git and Docker. Before the second step, set the passwords and secret in the .env file. The third step loads sample data: for real patients, follow the admin guide instead.",
     "guide": "Admin guide",
     "faqTitle": "Questions",
     "q1": "Is it free?",

@@ -35,6 +35,11 @@ const reasonCodes: Record<ReasonKind, Record<string, string>> = {
   },
 };
 
+export const reasonCodeRows = () =>
+  Object.entries(reasonCodes).flatMap(([kind, codes]) =>
+    Object.entries(codes).map(([code, label]) => ({ kind: kind as ReasonKind, code, label })),
+  );
+
 function requestMinutes(payer: (typeof demoPayers)[number], kind: ClaimEventKind) {
   if (kind === "PRE_AUTH_SENT" || kind === "ENHANCEMENT_REQUESTED") return payer.preauthMinutes;
   if (kind === "FINAL_BILL_SENT") return payer.finalauthMinutes;
@@ -59,11 +64,7 @@ export async function seedDemo(tx: Prisma.TransactionClient, password: string) {
     payerIds.push((await tx.payer.create({ data: payer })).id);
   }
 
-  await tx.reasonCode.createMany({
-    data: Object.entries(reasonCodes).flatMap(([kind, codes]) =>
-      Object.entries(codes).map(([code, label]) => ({ kind: kind as ReasonKind, code, label })),
-    ),
-  });
+  await tx.reasonCode.createMany({ data: reasonCodeRows() });
 
   for (const claim of claims) {
     const { payerIndex, patient, events, payment, missingDocuments, ...fields } = claim;

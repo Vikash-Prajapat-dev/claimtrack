@@ -128,3 +128,12 @@ Choices made where SPEC.md was silent or unclear.
 ### Hindi
 - A test checks that Hindi has every English message. Reason codes, checklist items, names and notes are
   data typed by users and are shown as entered.
+
+## Phase 7
+
+- **Starting empty:** `npm run setup` makes the hospital, one admin and reason codes, with a generated
+  password. The seed stays as sample data only. `npm run reset-password` recovers an admin; both need
+  access to the server.
+- **Browser tests** default to port 3010 so they cannot land on the real app on 3009 by accident.
+- **CI** runs lint, types, unit, API and browser tests, and a clean `docker compose up` with a backup.
+  Lighthouse is checked by hand.
