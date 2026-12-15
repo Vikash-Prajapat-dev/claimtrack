@@ -13,7 +13,7 @@ inside the `claimtrack` folder.
 ## 2. Install
 
 ```sh
-git clone https://github.com/Vikash-Prajapat-dev/claimtrack claimtrack
+git clone https://github.com/Vikash-Prajapat-official/claimtrack claimtrack
 cd claimtrack
 cp .env.example .env
 ```

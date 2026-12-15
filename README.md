@@ -27,7 +27,7 @@ other PCs on the network and HTTPS.
 ## Try it with sample data
 
 ```sh
-git clone https://github.com/Vikash-Prajapat-dev/claimtrack claimtrack && cd claimtrack
+git clone https://github.com/Vikash-Prajapat-official/claimtrack claimtrack && cd claimtrack
 cp .env.example .env          # set POSTGRES_PASSWORD, AUTH_SECRET and SEED_PASSWORD
 docker compose up -d
 docker compose exec app npx prisma db seed
