@@ -375,7 +375,6 @@
     "q4": "Are my claims private?",
     "a4": "When you install it yourself, the data stays on your computer. Staff see only what their role allows. Never enter real patient details in the public demo.",
     "github": "Source code on GitHub",
-    "licence": "MIT licence",
-    "contact": "Contact: add your email here"
+    "licence": "MIT licence"
   }
 }

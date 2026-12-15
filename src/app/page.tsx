@@ -161,7 +161,6 @@ export default function LandingPage() {
         <a href={`${REPO_URL}/blob/main/LICENSE`} className={link}>
           {t("licence")}
         </a>
-        <span>{t("contact")}</span>
       </footer>
     </div>
   );
