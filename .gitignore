@@ -15,3 +15,6 @@ backups/
 Caddyfile
 docker-compose.override.yml
 claimtrack-root.crt
+
+.vercel
+.env*
